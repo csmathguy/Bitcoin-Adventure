@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "lib": ["DOM", "ES2020"],
+    "baseUrl": ".",
+    "paths": {
+      "@bitcoin-adventure/arcade-core": ["../arcade-core/src/index.ts"]
+    },
+    "noEmit": true
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@bitcoin-adventure/arcade-client",
+  "version": "0.0.1",
+  "description": "Browser-friendly client helpers for Lightning arcade flows (WebLN-first with QR fallback).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    "import": "./dist/index.js",
+    "require": "./dist/index.cjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --dts --format esm,cjs",
+    "clean": "rimraf dist",
+    "test": "echo \"no tests yet\""
+  },
+  "dependencies": {
+    "@bitcoin-adventure/arcade-core": "0.0.1"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.1",
+    "typescript": "^5.4.0"
+  }
+}

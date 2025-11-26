@@ -1,0 +1,28 @@
+{
+  "name": "@bitcoin-adventure/arcade-core",
+  "version": "0.0.1",
+  "description": "Core types and utilities for Lightning-powered arcade/pay-to-play flows.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    "import": "./dist/index.js",
+    "require": "./dist/index.cjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --dts --format esm,cjs",
+    "clean": "rimraf dist",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jose": "^5.2.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.1",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

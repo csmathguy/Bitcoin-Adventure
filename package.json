@@ -1,0 +1,23 @@
+{
+  "name": "bitcoin-adventure",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "clean": "rimraf packages/*/dist examples/*/dist || true",
+    "test": "npm run test --workspaces --if-present",
+    "tsc": "npm run tsc:packages",
+    "tsc:packages": "npx tsc -p packages/arcade-core/tsconfig.json && npx tsc -p packages/arcade-server/tsconfig.json && npx tsc -p packages/arcade-client/tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "rimraf": "^5.0.5",
+    "ts-node": "^10.9.2",
+    "tsup": "^8.0.1",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

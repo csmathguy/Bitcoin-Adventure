@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lightning Arcade Demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1220;
+        --card: #131c2e;
+        --accent: #6cf0a4;
+        --muted: #95a4c2;
+        --text: #eef3ff;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 20% 20%, #13233f, var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid #1f2a3d;
+        border-radius: 16px;
+        padding: 24px;
+        max-width: 760px;
+        width: 100%;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+        letter-spacing: 0.3px;
+      }
+      p {
+        margin: 4px 0 16px;
+        color: var(--muted);
+      }
+      .actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      button {
+        background: var(--accent);
+        color: #052112;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(108, 240, 164, 0.35);
+        transition: transform 120ms ease, box-shadow 120ms ease;
+      }
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 28px rgba(108, 240, 164, 0.45);
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      .next {
+        margin-left: auto;
+        background: #ffda6c;
+        color: #3d2a00;
+        box-shadow: 0 8px 24px rgba(255, 218, 108, 0.35);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: translateY(0);
+          box-shadow: 0 8px 24px rgba(255, 218, 108, 0.35);
+        }
+        50% {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 32px rgba(255, 218, 108, 0.5);
+        }
+        100% {
+          transform: translateY(0);
+          box-shadow: 0 8px 24px rgba(255, 218, 108, 0.35);
+        }
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+        margin: 18px 0 0;
+      }
+      .field {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      code {
+        font-family: "SFMono-Regular", Consolas, Monaco, monospace;
+        word-break: break-all;
+        color: #e6f5ff;
+      }
+      .field code {
+        display: inline-block;
+      }
+      .tooltip {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tooltip .hint {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.14);
+        color: var(--text);
+        cursor: help;
+        position: relative;
+      }
+      .tooltip .hint::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: 130%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: normal;
+        min-width: 220px;
+        max-width: 320px;
+        padding: 10px;
+        border-radius: 10px;
+        background: #0e1728;
+        color: #eaf2ff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 120ms ease;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        z-index: 10;
+      }
+      .tooltip .hint:hover::after {
+        opacity: 1;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        width: fit-content;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+      .status.paid .dot {
+        background: #6cf0a4;
+      }
+      .story {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .story strong {
+        color: #9fe8c5;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="panel">
+      <h1>Lightning Arcade (Mock)</h1>
+      <p>Trigger the flow, see invoice details, auto-settle mock, and fetch the protected route.</p>
+
+      <div class="status" id="status">
+        <span class="dot"></span>
+        <span id="status-text">Idle</span>
+      </div>
+
+      <div class="actions">
+        <button id="start">Create Invoice</button>
+        <button id="call-protected" disabled>Call Protected Route</button>
+        <button id="next" class="next" hidden>Next ➜</button>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <div class="label">Payment Hash</div>
+          <div class="tooltip">
+            <code id="payment-hash">—</code>
+            <span
+              class="hint"
+              data-tip="Unique identifier for this payment flow. Created server-side with the invoice. Used to check settlement and to tie the token to the payment."
+              >?</span
+            >
+          </div>
+        </div>
+        <div class="field">
+          <div class="label">Payment Request (mock)</div>
+          <div class="tooltip">
+            <code id="payment-request">—</code>
+            <span
+              class="hint"
+              data-tip="Normally a BOLT11 string your wallet pays. Here it's a mock value so you can see the flow without a wallet."
+              >?</span
+            >
+          </div>
+        </div>
+        <div class="field">
+          <div class="label">Token</div>
+          <div class="tooltip">
+            <code id="token">—</code>
+            <span
+              class="hint"
+              data-tip="JWT issued after settlement. Proof-of-payment you send as Bearer auth to unlock protected routes."
+              >?</span
+            >
+          </div>
+        </div>
+        <div class="field">
+          <div class="label">Protected Response</div>
+          <div class="tooltip">
+            <code id="protected-response">—</code>
+            <span
+              class="hint"
+              data-tip="What the protected API returns when the Bearer token is valid. In a real app, this could be game state or content."
+              >?</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="story" id="story">
+        Click "Create Invoice" to start the story.
+      </div>
+    </main>
+
+    <script>
+      const statusEl = document.getElementById("status");
+      const statusText = document.getElementById("status-text");
+      const startBtn = document.getElementById("start");
+      const protectedBtn = document.getElementById("call-protected");
+      const nextBtn = document.getElementById("next");
+      const paymentHashEl = document.getElementById("payment-hash");
+      const paymentRequestEl = document.getElementById("payment-request");
+      const tokenEl = document.getElementById("token");
+      const protectedResEl = document.getElementById("protected-response");
+      const storyEl = document.getElementById("story");
+
+      const setStatus = (text, paid = false) => {
+        statusText.textContent = text;
+        statusEl.classList.toggle("paid", paid);
+      };
+
+      const narrate = (text) => {
+        storyEl.innerHTML = text
+          .split("\n")
+          .map((line) => `<div>${line}</div>`)
+          .join("");
+      };
+
+      const fetchJson = async (url, opts = {}) => {
+        const res = await fetch(url, opts);
+        if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+        return res.json();
+      };
+
+      const pollUntilPaid = async (hash) => {
+        setStatus("Waiting for settlement…");
+        while (true) {
+          const data = await fetchJson(`/arcade/settlement?paymentHash=${encodeURIComponent(hash)}`);
+          if (data.paid) return data;
+          await new Promise((r) => setTimeout(r, 800));
+        }
+      };
+
+      startBtn.addEventListener("click", async () => {
+        protectedBtn.disabled = true;
+        protectedResEl.textContent = "—";
+        tokenEl.textContent = "—";
+        nextBtn.hidden = true;
+        nextBtn.disabled = true;
+        setStatus("Creating invoice…");
+        narrate(
+          "<strong>Step 1</strong>: We POST to <code>/arcade/invoice</code> to ask the server for a Lightning invoice. " +
+          "In a real setup this would hit your Lightning backend; here it returns a mock invoice and a unique <strong>paymentHash</strong>."
+        );
+        try {
+          const invoice = await fetchJson("/arcade/invoice", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          });
+          paymentHashEl.textContent = invoice.paymentHash;
+          paymentRequestEl.textContent = invoice.paymentRequest;
+
+          narrate(
+            "<strong>Step 2</strong>: We got an invoice and <strong>paymentHash</strong>. " +
+              "Next we will poll <code>/arcade/settlement?paymentHash=...</code> to see if it's paid. " +
+              "Click <strong>Next</strong> to continue the story. In this mock, settlement auto-happens after ~1.5s to mimic a wallet paying."
+          );
+
+          nextBtn.hidden = false;
+          nextBtn.disabled = false;
+
+          const continueFlow = async () => {
+            nextBtn.hidden = true;
+            nextBtn.disabled = true;
+            const settlement = await pollUntilPaid(invoice.paymentHash);
+            tokenEl.textContent = settlement.token || "—";
+            setStatus("Paid (mock auto-settle)", true);
+            protectedBtn.disabled = false;
+            narrate(
+              "<strong>Step 3</strong>: Settlement returned <strong>paid=true</strong> and a <strong>token</strong> (JWT). " +
+                "This token is your proof-of-payment for the arcade. " +
+                "Click “Call Protected Route” to send it in <code>Authorization: Bearer &lt;token&gt;</code>."
+            );
+            nextBtn.removeEventListener("click", continueFlow);
+          };
+
+          nextBtn.addEventListener("click", continueFlow);
+        } catch (err) {
+          setStatus("Error: " + err.message);
+          console.error(err);
+        }
+      });
+
+      protectedBtn.addEventListener("click", async () => {
+        try {
+          setStatus("Calling protected route…", true);
+          narrate(
+            "<strong>Step 4</strong>: We GET <code>/protected/play</code> with the Bearer token. " +
+              "The server middleware verifies the token and lets us in. " +
+              "If the token was missing or expired, you'd see 401."
+          );
+          const token = tokenEl.textContent;
+          const res = await fetchJson("/protected/play", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          protectedResEl.textContent = JSON.stringify(res, null, 2);
+          setStatus("Protected route success", true);
+          narrate(
+            "<strong>Step 5</strong>: Success! The protected route responded because the token was valid. " +
+              "In a real arcade, this would unlock gameplay or an API. " +
+              "Restart with “Create Invoice” to replay the flow."
+          );
+        } catch (err) {
+          setStatus("Error: " + err.message);
+          console.error(err);
+        }
+      });
+    </script>
+  </body>
+</html>
